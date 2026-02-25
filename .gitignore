@@ -29,3 +29,10 @@ dist-ssr
 .env.development.local
 .env.test.local
 .env.production.local
+.vercel
+
+# JARVIS internal
+.claude/
+CLAUDE.md
+docs/
+assets/

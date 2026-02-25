@@ -1,35 +1,69 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import './styles/simulator.css';
+import SimulatorForm from './components/SimulatorForm';
+import ResultsView from './components/ResultsView';
+import OfferSummary from './components/OfferSummary';
+import type { SimulationResult, DurationResult } from './data/calculator';
 
-function App() {
-  const [count, setCount] = useState(0)
+type View = 'form' | 'results' | 'offer';
+
+export default function App() {
+  const [view, setView] = useState<View>('form');
+  const [result, setResult] = useState<SimulationResult | null>(null);
+  const [selectedDuration, setSelectedDuration] = useState<DurationResult | null>(null);
+
+  const handleResult = (r: SimulationResult) => {
+    setResult(r);
+    setView('results');
+  };
+
+  const handleSelectDuration = (d: DurationResult) => {
+    setSelectedDuration(d);
+    setView('offer');
+  };
+
+  const handleBackToForm = () => {
+    setResult(null);
+    setSelectedDuration(null);
+    setView('form');
+  };
+
+  const handleBackToResults = () => {
+    setSelectedDuration(null);
+    setView('results');
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="simulator">
+      <header className="sim-header">
+        <img src="/evoren-logo.png" alt="Evoren" />
+        <div>
+          <h1>Simulateur Evoren</h1>
+          <p>Financez votre installation solaire en toute sérénité</p>
+        </div>
+      </header>
 
-export default App
+      <main className="sim-container">
+        {view === 'form' && (
+          <SimulatorForm onResult={handleResult} />
+        )}
+
+        {view === 'results' && result && (
+          <ResultsView
+            result={result}
+            onBack={handleBackToForm}
+            onSelectDuration={handleSelectDuration}
+          />
+        )}
+
+        {view === 'offer' && result && selectedDuration && (
+          <OfferSummary
+            result={result}
+            duration={selectedDuration}
+            onBack={handleBackToResults}
+          />
+        )}
+      </main>
+    </div>
+  );
+}
